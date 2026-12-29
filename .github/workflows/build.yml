@@ -17,10 +17,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.11.1'
+      - name: Project zoeken
+        id: project
+        run: |
+          if [ -z "$(find . -name settings.gradle.kts -not -path './.git/*')" ]; then
+            for z in *.zip; do [ -f "$z" ] && unzip -qo "$z"; done
+          fi
+          file=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)
+          dir=$(dirname "$file")
+          if [ -z "$file" ] || [ ! -f "$dir/app/build.gradle.kts" ]; then
+            echo "::error::Project niet compleet: settings.gradle.kts of app/build.gradle.kts ontbreekt. Bestanden in de repository:"
+            find . -not -path './.git*' | head -n 100
+            exit 1
+          fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
       - name: Tests en APK bouwen
+        working-directory: ${{ steps.project.outputs.dir }}
         run: gradle --no-daemon testReleaseUnitTest assembleRelease
       - name: APK klaarzetten
-        run: cp app/build/outputs/apk/release/app-release.apk JOYORA.apk
+        run: cp "${{ steps.project.outputs.dir }}/app/build/outputs/apk/release/app-release.apk" JOYORA.apk
       - uses: actions/upload-artifact@v6
         with:
           name: JOYORA-apk
