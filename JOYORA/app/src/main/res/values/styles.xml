@@ -1,0 +1,9 @@
+<resources>
+    <style name="Joyora" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">@drawable/window_bg</item>
+        <item name="android:colorAccent">#FFB9B0FF</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">#FF59649F</item>
+    </style>
+</resources>

@@ -1,0 +1,24 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Sterrenvanger</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#161a3a;touch-action:none}canvas{display:block}</style></head><body><canvas id="c"></canvas><script>
+const c=document.getElementById('c'),g=c.getContext('2d');let W,H,x,items,score,lives,over,dir=0,t=0,last=0,best=0;
+try{best=+localStorage.getItem('best')||0}catch(e){}
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;x=Math.min(x||W/2,W)}addEventListener('resize',size);size();
+function reset(){items=[];score=0;lives=3;over=false;t=0}reset();
+function move(e){x=e.clientX}
+addEventListener('pointerdown',e=>{if(over)reset();move(e)});addEventListener('pointermove',move);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')dir=-1;if(e.key==='ArrowRight')dir=1;if(over&&(e.key==='Enter'||e.key===' '))reset()});
+addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))dir=0});
+function star(px,py,r){g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;g.lineTo(px+Math.cos(a)*q,py+Math.sin(a)*q)}g.fill()}
+function frame(now){const d=Math.min((now-last)/1000,.05);last=now;const u=Math.min(W,H)/20;
+g.fillStyle='#161a3a';g.fillRect(0,0,W,H);
+if(!over){t-=d;if(t<=0){items.push({x:u+Math.random()*(W-2*u),y:-u,bad:Math.random()<.25,v:H*(.3+Math.random()*.2+Math.min(score,60)/200)});t=Math.max(.25,.8-score/100)}
+x=Math.max(2*u,Math.min(W-2*u,x+dir*W*.8*d));
+for(const i of items){i.y+=i.v*d;if(!i.done&&Math.abs(i.y-(H-2*u))<u&&Math.abs(i.x-x)<2.6*u){i.done=true;if(i.bad)lives--;else score++}
+else if(!i.done&&i.y>H){i.done=true;if(!i.bad)lives--}}
+items=items.filter(i=>!i.done);if(lives<=0){over=true;best=Math.max(best,score);try{localStorage.setItem('best',best)}catch(e){}}}
+for(const i of items){g.fillStyle=i.bad?'#ff5d73':'#ffe066';if(i.bad){g.beginPath();g.arc(i.x,i.y,u*.8,0,7);g.fill()}else star(i.x,i.y,u)}
+g.fillStyle='#8b80ff';g.fillRect(x-2*u,H-2*u,4*u,u*.7);
+g.fillStyle='#fff';g.font=`bold ${u}px sans-serif`;g.textAlign='right';g.fillText(`★ ${score}   ♥ ${Math.max(lives,0)}   record ${best}`,W-u,u*1.5);
+if(over){g.textAlign='center';g.font=`bold ${u*1.8}px sans-serif`;g.fillText('Game over',W/2,H/2);g.font=`${u}px sans-serif`;g.fillText('Tik om opnieuw te spelen',W/2,H/2+u*2)}
+requestAnimationFrame(frame)}requestAnimationFrame(n=>{last=n;frame(n)});
+</script></body></html>

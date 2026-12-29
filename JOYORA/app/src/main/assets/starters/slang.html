@@ -1,0 +1,22 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Neonslang</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#101322;touch-action:none}canvas{display:block}</style></head><body><canvas id="c"></canvas><script>
+const c=document.getElementById('c'),g=c.getContext('2d'),N=18;let M,cell,ox,oy,s,d,next,food,over,started,best=0,sx,sy;
+try{best=+localStorage.getItem('best')||0}catch(e){}
+function reset(){M=innerWidth>innerHeight?30:14;s=[[5,9],[4,9],[3,9]];d=next=[1,0];over=false;started=false;place();draw()}
+function place(){do food=[Math.random()*M|0,Math.random()*N|0];while(s.some(p=>p[0]===food[0]&&p[1]===food[1]))}
+function turn(x,y){if(over){reset();return}started=true;if(x!==-d[0]||y!==-d[1])next=[x,y]}
+addEventListener('keydown',e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k)turn(...k);else if(over&&e.key==='Enter')reset()});
+addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;if(over){reset();sx=null}});
+addEventListener('pointermove',e=>{if(sx==null)return;const x=e.clientX-sx,y=e.clientY-sy;if(Math.max(Math.abs(x),Math.abs(y))<24)return;Math.abs(x)>Math.abs(y)?turn(Math.sign(x),0):turn(0,Math.sign(y));sx=e.clientX;sy=e.clientY});
+addEventListener('pointerup',()=>sx=null);addEventListener('resize',()=>draw());
+function step(){if(started&&!over){d=next;const h=[s[0][0]+d[0],s[0][1]+d[1]],eat=h[0]===food[0]&&h[1]===food[1];
+if(!eat)s.pop();if(h[0]<0||h[1]<0||h[0]>=M||h[1]>=N||s.some(p=>p[0]===h[0]&&p[1]===h[1])){over=true}else{s.unshift(h);if(eat){place();const n=s.length-3;if(n>best){best=n;try{localStorage.setItem('best',n)}catch(e){}}}}draw()}
+setTimeout(step,Math.max(70,140-s.length*2))}
+function draw(){const W=c.width=innerWidth,H=c.height=innerHeight;cell=Math.min(W/M,(H-44)/N);ox=(W-cell*M)/2;oy=40;
+g.fillStyle='#101322';g.fillRect(0,0,W,H);g.fillStyle='#1b2038';g.fillRect(ox,oy,cell*M,cell*N);
+g.fillStyle='#ffe066';g.beginPath();g.arc(ox+(food[0]+.5)*cell,oy+(food[1]+.5)*cell,cell*.4,0,7);g.fill();
+s.forEach((p,i)=>{g.fillStyle=`hsl(${160+i*4},85%,60%)`;g.fillRect(ox+p[0]*cell+1,oy+p[1]*cell+1,cell-2,cell-2)});
+g.fillStyle='#fff';g.font='bold 18px sans-serif';g.textAlign='center';g.fillText(`Punten ${s.length-3}   Record ${best}`,W/2,26);
+if(over||!started){g.font='bold 22px sans-serif';g.fillText(over?'Game over, tik om opnieuw te spelen':'Veeg om te beginnen',W/2,H/2)}}
+reset();step();
+</script></body></html>
